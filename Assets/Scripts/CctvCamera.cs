@@ -7,12 +7,20 @@ public class CCTVCamera : MonoBehaviour
     void Awake()
     {
         cam = GetComponent<Camera>();
-        cam.targetTexture = cctvRenderTexture;
-        cam.tag = "Untagged";
         if (cctvRenderTexture == null)
         {
-            Debug.LogError("CCTV Render Texture is missing on " + gameObject.name);
+            Debug.LogError("CCTV Render Texture missing!");
             cam.enabled = false;
+            return;
         }
+        cam.targetTexture = cctvRenderTexture;
+        cam.tag = "Untagged";
+        AudioListener audioListener = GetComponent<AudioListener>();
+        if (audioListener != null)
+            audioListener.enabled = false;
+    }
+    void Start()
+    {
+        cam.targetTexture = cctvRenderTexture;
     }
 }
