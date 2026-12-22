@@ -1,87 +1,148 @@
 using UnityEngine;
+using TMPro;
+using System;
 public class WeatherCycle : MonoBehaviour
 {
+    public enum TimeOfDay
+    {
+        Morning,
+        Evening,
+        Night
+    }
+    [Header("Time Settings")]
+    [Range(0, 23)]
+    public float currentHour = 8f;
+    public int currentDay = 1;
+    [Header("Time Speed")]
+    public float minutesPerSecond = 1f;
+    [Header("Lighting")]
+    public Light directionalLight;
+    public float morningLightIntensity = 1.2f;
+    public float eveningLightIntensity = 0.6f;
+    public float nightLightIntensity = 0.15f;
     [Header("Skyboxes")]
     public Material morningSkybox;
     public Material eveningSkybox;
     public Material nightSkybox;
-    [Header("Cycle Settings")]
-    public float morningDuration = 120f;
-    public float eveningDuration = 60f;
-    public float nightDuration = 120f;
-    [Header("Lighting")]
-    public Light sun;
-    public Color morningLight = new Color(1f, 0.95f, 0.85f);
-    public Color eveningLight = new Color(1f, 0.55f, 0.3f);
-    public Color nightLight = new Color(0.2f, 0.25f, 0.45f);
-    public float morningIntensity = 1.2f;
-    public float eveningIntensity = 0.6f;
-    public float nightIntensity = 0.15f;
-    private float timer = 0f;
-    private int currentPhase = 0;
-    void Start()
+    [Header("UI")]
+    public TMP_Text timeText;
+    public TMP_Text dayText;
+    [Header("Current State")]
+    public TimeOfDay currentWeather;
+    private void Start()
     {
-        SetMorning();
+        UpdateWeather();
+        UpdateUI();
     }
-    void Update()
+    private void Update()
     {
-        timer += Time.deltaTime;
-        if (currentPhase == 0 && timer >= morningDuration)
+        currentHour +=
+            (minutesPerSecond / 60f) *
+            Time.deltaTime;
+        if (currentHour >= 24f)
         {
-            timer = 0f;
-            currentPhase = 1;
-            SetEvening();
+            currentHour -= 24f;
+            currentDay++;
         }
-        else if (currentPhase == 1 && timer >= eveningDuration)
+        UpdateWeather();
+        UpdateUI();
+    }
+    public void AdvanceTime(float hours)
+    {
+        if (hours <= 0f)
+            return;
+        currentHour += hours;
+        while (currentHour >= 24f)
         {
-            timer = 0f;
-            currentPhase = 2;
-            SetNight();
+            currentHour -= 24f;
+            currentDay++;
         }
-        else if (currentPhase == 2 && timer >= nightDuration)
+        UpdateWeather();
+        UpdateUI();
+        Debug.Log(
+            "Time advanced! Current day: " +
+            currentDay +
+            " Current hour: " +
+            currentHour
+        );
+    }
+    void UpdateWeather()
+    {
+        TimeOfDay newTime;
+        if (currentHour >= 6f && currentHour < 17f)
         {
-            timer = 0f;
-            currentPhase = 0;
-            SetMorning();
+            newTime = TimeOfDay.Morning;
+        }
+        else if (currentHour >= 17f && currentHour < 20f)
+        {
+            newTime = TimeOfDay.Evening;
+        }
+        else
+        {
+            newTime = TimeOfDay.Night;
+        }
+        currentWeather = newTime;
+        switch (currentWeather)
+        {
+            case TimeOfDay.Morning:
+                SetLighting(
+                    morningSkybox,
+                    morningLightIntensity,
+                    new Color(1f, 0.93f, 0.8f)
+                );
+                break;
+            case TimeOfDay.Evening:
+                SetLighting(
+                    eveningSkybox,
+                    eveningLightIntensity,
+                    new Color(1f, 0.55f, 0.3f)
+                );
+                break;
+            case TimeOfDay.Night:
+                SetLighting(
+                    nightSkybox,
+                    nightLightIntensity,
+                    new Color(0.35f, 0.4f, 0.65f)
+                );
+                break;
         }
     }
-    void SetMorning()
+    void SetLighting(
+        Material skybox,
+        float intensity,
+        Color lightColor)
     {
-        RenderSettings.skybox = morningSkybox;
-        RenderSettings.ambientLight = morningLight;
-        if (sun != null)
+        if (skybox != null)
         {
-            sun.color = morningLight;
-            sun.intensity = morningIntensity;
-            sun.transform.rotation = Quaternion.Euler(45f, 0f, 0f);
+            RenderSettings.skybox = skybox;
+            DynamicGI.UpdateEnvironment();
         }
-        DynamicGI.UpdateEnvironment();
-        Debug.Log("Morning started!");
+        if (directionalLight != null)
+        {
+            directionalLight.intensity = intensity;
+            directionalLight.color = lightColor;
+        }
     }
-    void SetEvening()
+    void UpdateUI()
     {
-        RenderSettings.skybox = eveningSkybox;
-        RenderSettings.ambientLight = eveningLight;
-        if (sun != null)
+        if (timeText != null)
         {
-            sun.color = eveningLight;
-            sun.intensity = eveningIntensity;
-            sun.transform.rotation = Quaternion.Euler(10f, 180f, 0f);
+            int hour = Mathf.FloorToInt(currentHour);
+            int minute = Mathf.FloorToInt(
+                (currentHour - hour) * 60f
+            );
+            string period = hour >= 12 ? "PM" : "AM";
+            int displayHour = hour % 12;
+            if (displayHour == 0)
+                displayHour = 12;
+            timeText.text =
+                displayHour.ToString("00") + ":" +
+                minute.ToString("00") + " " +
+                period;
         }
-        DynamicGI.UpdateEnvironment();
-        Debug.Log("Evening started!");
-    }
-    void SetNight()
-    {
-        RenderSettings.skybox = nightSkybox;
-        RenderSettings.ambientLight = nightLight;
-        if (sun != null)
+        if (dayText != null)
         {
-            sun.color = nightLight;
-            sun.intensity = nightIntensity;
-            sun.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
+            dayText.text = "DAY " + currentDay;
         }
-        DynamicGI.UpdateEnvironment();
-        Debug.Log("Night started!");
     }
 }
