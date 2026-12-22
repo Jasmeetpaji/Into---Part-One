@@ -22,8 +22,7 @@ public class BathroomInteraction : MonoBehaviour
     private bool isFading;
     void Start()
     {
-        if (interactionText != null)
-            interactionText.gameObject.SetActive(false);
+        HideText();
         if (blackScreen != null)
         {
             blackScreen.gameObject.SetActive(true);
@@ -32,21 +31,17 @@ public class BathroomInteraction : MonoBehaviour
     }
     void Update()
     {
-        if (isFading)
-            return;
-        if (!playerNearby)
+        if (isFading || !playerNearby)
         {
-            if (interactionText != null)
-                interactionText.gameObject.SetActive(false);
-
+            HideText();
             return;
         }
         if (interactionText != null)
         {
-            interactionText.gameObject.SetActive(true);
             interactionText.text = isInside
                 ? "Press E to exit bathroom"
                 : "Press E to enter bathroom";
+            interactionText.gameObject.SetActive(true);
         }
         if (Keyboard.current != null &&
             Keyboard.current.eKey.wasPressedThisFrame)
@@ -56,34 +51,39 @@ public class BathroomInteraction : MonoBehaviour
     }
     void OnTriggerEnter(Collider other)
     {
-        if (player != null &&
-            (other.transform == player ||
-             other.transform.IsChildOf(player)))
+        if (IsPlayer(other))
         {
             playerNearby = true;
         }
     }
     void OnTriggerExit(Collider other)
     {
-        if (player != null &&
-            (other.transform == player ||
-             other.transform.IsChildOf(player)))
+        if (IsPlayer(other))
         {
             playerNearby = false;
-            if (interactionText != null)
-                interactionText.gameObject.SetActive(false);
+            HideText();
         }
+    }
+    bool IsPlayer(Collider other)
+    {
+        return player != null &&
+            (other.transform == player ||
+             other.transform.IsChildOf(player));
+    }
+    void HideText()
+    {
+        if (interactionText != null)
+            interactionText.gameObject.SetActive(false);
     }
     IEnumerator TransitionBathroom()
     {
-        if (insidePoint == null || outsidePoint == null)
+        if (insidePoint == null || outsidePoint == null || player == null)
         {
-            Debug.LogError("Assign Inside Point and Outside Point!");
+            Debug.LogError("Assign Player, Inside Point and Outside Point!");
             yield break;
         }
         isFading = true;
-        if (interactionText != null)
-            interactionText.gameObject.SetActive(false);
+        HideText();
         if (playerMovement != null)
             playerMovement.enabled = false;
         if (characterController != null)
@@ -107,13 +107,8 @@ public class BathroomInteraction : MonoBehaviour
         if (playerMovement != null)
             playerMovement.enabled = true;
         isFading = false;
-        if (interactionText != null)
-        {
-            interactionText.text = isInside
-                ? "Press E to exit bathroom"
-                : "Press E to enter bathroom";
-            interactionText.gameObject.SetActive(true);
-        }
+        playerNearby = false;
+        HideText();
     }
     IEnumerator Fade(float targetAlpha)
     {
