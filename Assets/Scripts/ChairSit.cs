@@ -1,84 +1,30 @@
 using UnityEngine;
-using TMPro;
-public class ChairSit : MonoBehaviour
+public class ChairSit: MonoBehaviour
 {
-    [Header("References")]
-    public GameObject player;
-    public Transform sitPoint;
-    public Transform standPoint;
-    public TextMeshProUGUI interactionText;
-    private bool playerNearby;
-    private bool isSitting;
-    private CharacterController controller;
-    private PlayerController movement;
+    [Header ("Seat")]
+    public Transform seatPosition;
     void Start()
     {
-        controller = player.GetComponent<CharacterController>();
-        movement = player.GetComponent<PlayerController>();
-        if (interactionText != null)
-            interactionText.gameObject.SetActive(false);
-    }
-    void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.E))
+        if (seatPosition == null)
         {
-            if (playerNearby && !isSitting)
-                SitDown();
-            else if (isSitting)
-                StandUp();
+            Debug.LogError("Seat position is no t assigned!");
+            return;
         }
-    }
-    void OnTriggerEnter(Collider other)
-    {
-        if (other.GetComponentInParent<CharacterController>() == controller)
+        transform.SetParent(seatPosition);
+        transform.localPosition = Vector3.zero;
+        transform.localRotation = Quaternion.identity;
+        Rigidbody playerRb = GetComponent<Rigidbody>();
+        if (playerRb != null)
         {
-            playerNearby = true;
-            ShowText("PRESS E TO SIT");
+            playerRb.isKinematic = true;
+
         }
-    }
-    void OnTriggerExit(Collider other)
-    {
-        if (other.GetComponentInParent<CharacterController>() == controller && !isSitting)
+        Collider playerCollider = GetComponent<Collider>();
+        if (playerCollider != null)
         {
-            playerNearby = false;
-            HideText();
+            playerCollider.enabled = false;
+
+            
         }
-    }
-    void SitDown()
-    {
-        if (sitPoint == null) return;
-        controller.enabled = false;
-        player.transform.SetPositionAndRotation(
-            sitPoint.position,
-            sitPoint.rotation
-        );
-        controller.enabled = true;
-        movement.enabled = false;
-        isSitting = true;
-        ShowText("PRESS E TO STAND");
-    }
-    void StandUp()
-    {
-        controller.enabled = false;
-        player.transform.SetPositionAndRotation(
-            standPoint.position,
-            standPoint.rotation
-        );
-        controller.enabled = true;
-        movement.enabled = true;
-        isSitting = false;
-        playerNearby = false;
-        HideText();
-    }
-    void ShowText(string message)
-    {
-        if (interactionText == null) return;
-        interactionText.text = message;
-        interactionText.gameObject.SetActive(true);
-    }
-    void HideText()
-    {
-        if (interactionText != null)
-            interactionText.gameObject.SetActive(false);
     }
 }
