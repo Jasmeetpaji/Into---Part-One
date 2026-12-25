@@ -33,15 +33,12 @@ public class Dumpster : MonoBehaviour
     {
         if (!playerNearby || isThrowing)
             return;
-        if (playerInventory == null)
+        if (playerInventory == null || interactionText == null)
             return;
         if (playerInventory.HasTrash())
         {
-            if (interactionText != null)
-            {
-                interactionText.gameObject.SetActive(true);
-                interactionText.text = "Press E to throw away trash";
-            }
+            interactionText.gameObject.SetActive(true);
+            interactionText.text = "Press E to throw away trash";
             if (Keyboard.current != null &&
                 Keyboard.current.eKey.wasPressedThisFrame)
             {
@@ -50,11 +47,7 @@ public class Dumpster : MonoBehaviour
         }
         else
         {
-            if (interactionText != null)
-            {
-                interactionText.gameObject.SetActive(true);
-                interactionText.text = "You aren't carrying any trash.";
-            }
+            interactionText.gameObject.SetActive(false);
         }
     }
     private IEnumerator ThrowTrash()
@@ -67,10 +60,15 @@ public class Dumpster : MonoBehaviour
         {
             blackScreenGroup.gameObject.SetActive(true);
             if (eventMessageText != null)
+            {
                 eventMessageText.text = throwMessage;
+                eventMessageText.gameObject.SetActive(true);
+            }
             yield return StartCoroutine(FadeScreen(1f));
             yield return new WaitForSeconds(messageDuration);
             yield return StartCoroutine(FadeScreen(0f));
+            if (eventMessageText != null)
+                eventMessageText.gameObject.SetActive(false);
         }
         isThrowing = false;
     }
@@ -93,7 +91,9 @@ public class Dumpster : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player"))
+        {
             playerNearby = true;
+        }
     }
     private void OnTriggerExit(Collider other)
     {
