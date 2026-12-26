@@ -17,6 +17,8 @@ public class BedSleep : MonoBehaviour
     public float fadeDuration = 1f;
     [Header("Weather System")]
     public WeatherCycle weatherCycle;
+    [Header("Tiredness System")]
+    public TirednessSystem tirednessSystem;
     private bool playerNearby = false;
     private bool isSleeping = false;
     private void Start()
@@ -33,11 +35,23 @@ public class BedSleep : MonoBehaviour
     {
         if (!playerNearby || isSleeping)
             return;
-        if (interactionText != null)
+        if (interactionText == null)
+            return;
+        if (tirednessSystem == null)
         {
-            interactionText.text = "Press E to sleep";
+            interactionText.text = "Sleep system is not connected!";
             interactionText.gameObject.SetActive(true);
+            return;
         }
+        if (!tirednessSystem.IsExhausted)
+        {
+            interactionText.text =
+                "You're not tired enough to sleep yet.";
+            interactionText.gameObject.SetActive(true);
+            return;
+        }
+        interactionText.text = "Press E to sleep";
+        interactionText.gameObject.SetActive(true);
         if (Keyboard.current != null &&
             Keyboard.current.eKey.wasPressedThisFrame)
         {
@@ -93,9 +107,7 @@ public class BedSleep : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player"))
-        {
             playerNearby = true;
-        }
     }
     private void OnTriggerExit(Collider other)
     {
