@@ -1,42 +1,38 @@
-using UnityEngine;
-using UnityEngine.UI;
-using TMPro;
-using UnityEngine.InputSystem;
 using System.Collections;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using TMPro;
 public class BedSleep : MonoBehaviour
 {
-    [Header("Player")]
-    public Transform player;
+    [Header("Player References")]
+    public GameObject player;
     public Behaviour playerMovement;
     public CharacterController characterController;
-    [Header("Sleep Settings")]
-    public float hoursToSkip = 8f;
-    public float sleepDuration = 2f;
     [Header("Interaction UI")]
     public TMP_Text interactionText;
     [Header("Black Screen")]
-    public Image blackScreen;
+    public CanvasGroup blackScreen;
+    [Header("Sleep Settings")]
+    public float sleepDuration = 2f;
     public float fadeDuration = 1f;
-    [Header("Day Night Cycle")]
+    [Header("Weather System")]
     public WeatherCycle weatherCycle;
-    private bool playerNearby;
-    private bool isSleeping;
-    void Start()
+    private bool playerNearby = false;
+    private bool isSleeping = false;
+    private void Start()
     {
-        HideText();
+        if (interactionText != null)
+            interactionText.gameObject.SetActive(false);
         if (blackScreen != null)
         {
+            blackScreen.alpha = 0f;
             blackScreen.gameObject.SetActive(true);
-            blackScreen.color = new Color(0, 0, 0, 0);
         }
     }
-    void Update()
+    private void Update()
     {
-        if (isSleeping || !playerNearby)
-        {
-            HideText();
+        if (!playerNearby || isSleeping)
             return;
-        }
         if (interactionText != null)
         {
             interactionText.text = "Press E to sleep";
@@ -45,79 +41,69 @@ public class BedSleep : MonoBehaviour
         if (Keyboard.current != null &&
             Keyboard.current.eKey.wasPressedThisFrame)
         {
+            if (weatherCycle == null)
+            {
+                Debug.LogError("WeatherCycle is not assigned!");
+                return;
+            }
             StartCoroutine(Sleep());
         }
     }
-    void OnTriggerEnter(Collider other)
+    private IEnumerator Sleep()
     {
-        if (IsPlayer(other))
-            playerNearby = true;
-    }
-    void OnTriggerExit(Collider other)
-    {
-        if (IsPlayer(other))
-        {
-            playerNearby = false;
-            HideText();
-        }
-    }
-    bool IsPlayer(Collider other)
-    {
-        return player != null &&
-            (other.transform == player ||
-             other.transform.IsChildOf(player));
-    }
-    void HideText()
-    {
+        isSleeping = true;
         if (interactionText != null)
             interactionText.gameObject.SetActive(false);
-    }
-    IEnumerator Sleep()
-    {
-        if (weatherCycle == null)
-        {
-            Debug.LogError("Assign your WeatherCycle!");
-            yield break;
-        }
-        isSleeping = true;
-        HideText();
         if (playerMovement != null)
             playerMovement.enabled = false;
         if (characterController != null)
             characterController.enabled = false;
-        yield return StartCoroutine(Fade(1));
+        yield return StartCoroutine(FadeScreen(1f));
         yield return new WaitForSecondsRealtime(sleepDuration);
-        weatherCycle.AdvanceTime(hoursToSkip);
-        yield return StartCoroutine(Fade(0));
+        float hoursUntilNextMorning =
+            24f - weatherCycle.currentHour + 8f;
+        weatherCycle.AdvanceTime(hoursUntilNextMorning);
+        Debug.Log("Player woke up on Day " +
+                  weatherCycle.currentDay +
+                  " at 8:00 AM.");
         if (characterController != null)
             characterController.enabled = true;
         if (playerMovement != null)
             playerMovement.enabled = true;
+        yield return StartCoroutine(FadeScreen(0f));
         isSleeping = false;
-        playerNearby = false;
-        HideText();
-        Debug.Log("Player woke up after sleeping for 8 hours!");
     }
-    IEnumerator Fade(float targetAlpha)
+    private IEnumerator FadeScreen(float targetAlpha)
     {
         if (blackScreen == null)
-        {
-            Debug.LogError("Assign your Black Screen Image!");
             yield break;
-        }
-        float startAlpha = blackScreen.color.a;
-        float timer = 0f;
-        while (timer < fadeDuration)
+        blackScreen.gameObject.SetActive(true);
+        while (!Mathf.Approximately(
+            blackScreen.alpha, targetAlpha))
         {
-            timer += Time.unscaledDeltaTime;
-            float alpha = Mathf.Lerp(
-                startAlpha,
+            blackScreen.alpha = Mathf.MoveTowards(
+                blackScreen.alpha,
                 targetAlpha,
-                timer / fadeDuration
+                Time.unscaledDeltaTime / fadeDuration
             );
-            blackScreen.color = new Color(0, 0, 0, alpha);
             yield return null;
         }
-        blackScreen.color = new Color(0, 0, 0, targetAlpha);
+        blackScreen.alpha = targetAlpha;
+    }
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            playerNearby = true;
+        }
+    }
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            playerNearby = false;
+            if (interactionText != null)
+                interactionText.gameObject.SetActive(false);
+        }
     }
 }

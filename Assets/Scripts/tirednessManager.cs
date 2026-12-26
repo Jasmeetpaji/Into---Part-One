@@ -16,6 +16,10 @@ public class TirednessSystem : MonoBehaviour
     public TMP_Text tirednessPercentText;
     public TMP_Text tirednessMessageText;
     private int lastRecordedDay;
+    public bool IsExhausted
+    {
+        get { return tiredness >= maximumTiredness; }
+    }
     private void Start()
     {
         if (weatherCycle != null)
@@ -47,23 +51,11 @@ public class TirednessSystem : MonoBehaviour
                 * maximumTiredness
         );
         UpdateUI();
-        if (tiredness >= maximumTiredness)
-        {
-            ShowTirednessMessage();
-        }
         Debug.Log("Trash collected today: " + trashCollectedToday);
         Debug.Log("Tiredness: " + tiredness);
         return true;
     }
-    private void ShowTirednessMessage()
-    {
-        if (tirednessMessageText != null)
-        {
-            tirednessMessageText.text =
-                "You're exhausted.\nYou should get some sleep.";
-            tirednessMessageText.gameObject.SetActive(true);
-        }
-    }
+
     private void ResetForNewDay()
     {
         lastRecordedDay = weatherCycle.currentDay;
@@ -72,7 +64,7 @@ public class TirednessSystem : MonoBehaviour
         UpdateUI();
         if (tirednessMessageText != null)
             tirednessMessageText.gameObject.SetActive(false);
-        Debug.Log("New day! Tiredness and trash limit reset.");
+        Debug.Log("New day! Tiredness reset.");
     }
     private void UpdateUI()
     {
