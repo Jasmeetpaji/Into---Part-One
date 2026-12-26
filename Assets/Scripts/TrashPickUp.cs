@@ -6,6 +6,7 @@ public class TrashPickup : MonoBehaviour
 {
     [Header("Player")]
     public TrashInventory playerInventory;
+    public TirednessSystem tirednessSystem;
     [Header("UI")]
     public TMP_Text interactionText;
     public Slider holdProgressSlider;
@@ -29,23 +30,21 @@ public class TrashPickup : MonoBehaviour
     {
         if (!playerNearby || pickedUp)
             return;
-        if (playerInventory == null)
+        if (playerInventory == null || tirednessSystem == null)
             return;
         if (playerInventory.HasTrash())
         {
-            if (interactionText != null)
-            {
-                interactionText.gameObject.SetActive(true);
-                interactionText.text = "You can only carry one piece of trash!";
-            }
+            ShowMessage("You can only carry one piece of trash!");
             ResetProgress();
             return;
         }
-        if (interactionText != null)
+        if (!tirednessSystem.CanPickUpTrash())
         {
-            interactionText.gameObject.SetActive(true);
-            interactionText.text = "Hold E to pick up trash";
+            ShowMessage("You're exhausted. You should get some sleep.");
+            ResetProgress();
+            return;
         }
+        ShowMessage("Hold E to pick up trash");
         if (Keyboard.current == null)
             return;
         if (Keyboard.current.eKey.isPressed)
@@ -67,8 +66,14 @@ public class TrashPickup : MonoBehaviour
     }
     private void CompletePickup()
     {
-        if (pickedUp || playerInventory == null)
+        if (pickedUp || playerInventory == null ||
+            tirednessSystem == null)
             return;
+        if (!tirednessSystem.RegisterTrashPickup())
+        {
+            ResetProgress();
+            return;
+        }
         pickedUp = true;
         playerInventory.PickUpTrash();
         if (interactionText != null)
@@ -76,7 +81,15 @@ public class TrashPickup : MonoBehaviour
         if (holdProgressSlider != null)
             holdProgressSlider.gameObject.SetActive(false);
         gameObject.SetActive(false);
-        Debug.Log("You picked up the trash!");
+        Debug.Log("Trash picked up!");
+    }
+    private void ShowMessage(string message)
+    {
+        if (interactionText != null)
+        {
+            interactionText.gameObject.SetActive(true);
+            interactionText.text = message;
+        }
     }
     private void ResetProgress()
     {
@@ -90,9 +103,7 @@ public class TrashPickup : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player"))
-        {
             playerNearby = true;
-        }
     }
     private void OnTriggerExit(Collider other)
     {
