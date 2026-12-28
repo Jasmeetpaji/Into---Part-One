@@ -35,6 +35,8 @@ Your main goal is simple: get through your stay and make it out of the house ali
 ## Screenshots
 
 Here are a few screenshots from ONTO — PART ONE.
+<img width="1920" height="1080" alt="Horror-Menu-Background-1920x1080" src="https://github.com/user-attachments/assets/713f676f-bfe1-4cf5-ab06-5c8311ca1c6a" />
+
 
 ## Getting Started
 
