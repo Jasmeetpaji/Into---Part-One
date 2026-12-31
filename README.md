@@ -1,46 +1,26 @@
-#  ONTO — PART ONE
+## ONTO - Part One ##
 
-*A psychological horror game about a simple caretaker job that slowly turns into something much worse.*
+Is an horror game based on a real story.
 
-## Description
+This games is based on a teenager who gets a job in a house. The job is simple, clean the house within a week and get paid by the house owner.  
 
-ONTO — PART ONE is a first-person horror game that I developed in Unity. You play as a teenager who takes up a caretaker job at a luxurious house in the middle of nowhere. The pay is really good, and at first, the job doesn't seem like much of a challenge. All you have to do is look after the house and stay there for a week.
+Seems kinda easy right? Wait till day 4 comes.
 
-Sounds easy, right?
+## CONTROLS ##
+1. Hold E to pick up trash
+2. Press E to throw the trash in the dumpster.    placed outside the main gate
+3. Keep track if the tiredness bar
+4. Press E to sleep (YOU can only sleep when.     your tiredness bar is at 100%)
+5. You can only pickup 3 trashes per day
+6. Press E to interact with almost everything
 
-Well, things don't stay that way for long.
-As the days go by, the house starts feeling a little less welcoming. You'll spend your time exploring the property, picking up and disposing of trash, interacting with objects, and managing your tiredness so you can get through each day.
-The game features a day-and-night cycle, different environmental interactions, and a house that slowly becomes more unsettling as you progress.
-I wanted to create an experience where the horror builds gradually rather than throwing everything at the player right from the beginning. What starts as an ordinary job slowly turns into something you never signed up for.
-By the fourth day, you'll probably start wondering whether that paycheck was worth it.
-
-## How to Play
-
-1. Start the game and explore the house and its surroundings.
-2. Get familiar with the property and the different things you can interact with.
-3. Pick up the scattered trash. Remember, you can only carry one piece at a time.
-4. Take the trash outside and dispose of it in the dumpster placed outside the main gate.
-5. Keep an eye on your tiredness and get some sleep when the tiredness bar is at 100%.
-6. Use the different objects and interact with your surroundings.
-8. Make it through the final day and find a way out.
-
-Your main goal is simple: get through your stay and make it out of the house alive.
-
-## Controls
-
-1. **WASD** — Movement
-2. **Mouse** — Look around
-3. **E** — Interact with objects and pick up trash
 
 ## Screenshots
 
-Here are a few screenshots from ONTO — PART ONE.
+ a few screenshots from ONTO - PART ONE.
 <img width="1920" height="1080" alt="Horror-Menu-Background-1920x1080" src="https://github.com/user-attachments/assets/713f676f-bfe1-4cf5-ab06-5c8311ca1c6a" />
 
-
-## Getting Started
-
-### Dependencies
+### software's used ###
 
 1. Unity 6
 2. C#
@@ -50,7 +30,7 @@ Here are a few screenshots from ONTO — PART ONE.
 6. Unity 3D Physics
 7. Git and GitHub
 
-### Installing
+### How to install ###
 
 You can download the game from itch.io: https://jasmeetsingh.itch.io/onto-part-one
 
@@ -61,15 +41,7 @@ ONTO — PART ONE on itch.io
 2. Extract the ZIP file onto your computer.
 3. Open the extracted ONTO — PART ONE folder.
 4. Find and run the game executable.
-5. Start a new game from the main menu.
-6. That's it. Good luck, and try not to get too comfortable!
-
 ## Made By
+Sentry--
 
-**Jasmeet Singh**
-
-Entirely developed by me using Unity 6.
-
-## License
-
-ONTO — PART ONE is an independently developed personal game project by Jasmeet Singh. All rights reserved unless otherwise specified.
+ developed in Unity 6.
